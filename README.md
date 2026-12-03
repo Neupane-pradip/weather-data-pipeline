@@ -27,17 +27,7 @@ One run processes the three cities as a batch. Windows Task Scheduler runs the b
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    S["Windows Task Scheduler: every 15 minutes"] --> E["Python: fetch each city's weather"]
-    A["Open-Meteo API"] --> E
-    E --> T["Validate temperature & prepare UTC timestamp"]
-    T --> L["Parameterized INSERT; skip duplicate records"]
-    L --> D[("PostgreSQL: weather_observations")]
-    D --> U["Streamlit: latest temperatures, trends & records"]
-    E -.-> LOG["pipeline.log"]
-    L -.-> LOG
-```
+![Animated architecture of the Weather Data Pipeline: every 15 minutes the current temperature for Helsinki, London and Berlin is fetched from Open-Meteo with retries, validated, and stored in PostgreSQL without duplicates; a Streamlit dashboard reads the history](docs/architecture.svg)
 
 **Collection and display are separate:** `main.py` writes records; `dashboard.py` queries them. Opening or refreshing the dashboard does not call the weather API.
 
@@ -262,6 +252,10 @@ API requests and JSON parsing; Python functions, loops, and exceptions; UTC hand
 - [ ] Dashboard freshness indicators and automatic refresh
 - [ ] Log rotation and a read-only dashboard database account
 - [ ] Reproducible deployment and scheduler configuration
+
+## AI assistance
+
+The architecture diagram was made with Claude, Anthropic's AI coding assistant.
 
 ## Author
 
